@@ -1,0 +1,288 @@
+#+OPTIONS: toc:3 num:t
+
+* About
+
+Multi-tenant SaaS API for employee time tracking built with:
+
+- Laravel
+- Stancl Tenancy
+- Sanctum
+- Spatie Laravel Permission
+- SQLite
+
+Features:
+
+- Multi-tenant architecture
+- Subdomain-based tenants
+- Employee management
+- Work schedules
+- Time entries
+- Notifications
+- RBAC (Roles & Permissions)
+- REST API
+
+* Tech Stack
+
+- PHP 8.5+
+- Laravel 13
+- SQLite
+- Stancl Tenancy
+- Laravel Sanctum
+- Spatie Laravel Permission
+
+* Requirements
+
+Before starting, make sure you have installed:
+
+- PHP 8.5+
+- Composer
+- MySQL
+- Node.js
+- NPM
+- Git
+
+* Clone Repository
+
+#+begin_src bash
+git clone https://github.com/niihash/back-ticktrack.git
+
+cd back-ticktrack
+#+end_src
+
+* Install Dependencies
+
+** PHP Dependencies
+
+#+begin_src bash
+composer install
+#+end_src
+
+** Frontend Dependencies
+
+#+begin_src bash
+npm install
+#+end_src
+
+* Environment Configuration
+
+Copy the example environment file:
+
+#+begin_src bash
+cp .env.example .env
+#+end_src
+
+Generate application key:
+
+#+begin_src bash
+php artisan key:generate
+#+end_src
+
+* Configure Local Domains
+
+Add the following entries to your hosts file.
+
+Linux/macOS:
+
+#+begin_src bash
+sudo nano /etc/hosts
+#+end_src
+
+Windows:
+
+#+begin_src text
+C:\Windows\System32\drivers\etc\hosts
+#+end_src
+
+Add:
+
+#+begin_src text
+127.0.0.1 example.test
+#+end_src
+
+You can create additional tenant subdomains as needed.
+
+#+begin_src text
+127.0.0.1 alphacorp.example.test
+127.0.0.1 betacorp.example.test
+127.0.0.1 charliecorp.example.test
+127.0.0.1 deltacorp.example.test
+#+end_src
+
+* Run Migrations
+
+** Central Database
+
+#+begin_src bash
+php artisan migrate
+#+end_src
+
+** Tenant Migrations
+
+#+begin_src bash
+php artisan tenants:migrate
+#+end_src
+
+* Run Development Server
+
+#+begin_src bash
+php artisan serve --host=0.0.0.0 --port=8000
+#+end_src
+
+Application will be available at:
+
+#+begin_src text
+http://example.test:8000
+#+end_src
+
+* Register a Tenant
+
+Example request:
+
+#+begin_src bash
+curl --request POST \
+  --url http://example.test:8000/api/register \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "password",
+    "password_confirmation": "password",
+    "subdomain": "alpha"
+}'
+#+end_src
+
+Expected response:
+
+#+begin_src json
+{
+  "message": "Tenant created successfully",
+  "tenant_url": "http://alpha.example.test"
+}
+#+end_src
+
+* Tenant API Access
+
+Example tenant URL:
+
+#+begin_src text
+http://alpha.example.test:8000
+#+end_src
+
+* SPA Authentication (Laravel Sanctum)
+
+This API uses Laravel Sanctum with cookie-based authentication.
+
+Frontend applications must:
+
+- send credentials/cookies
+- initialize CSRF protection
+- use the correct headers
+
+* Authentication Flow
+
+1. Request CSRF cookie
+2. Login
+3. Perform authenticated requests
+
+* CSRF Cookie
+
+Before login, the frontend MUST call:
+
+#+begin_src text
+GET /sanctum/csrf-cookie
+#+end_src
+
+Example:
+
+#+begin_src javascript
+await fetch('http://example.test:8000/sanctum/csrf-cookie', {
+  credentials: 'include',
+});
+#+end_src
+
+This endpoint initializes:
+
+- XSRF-TOKEN cookie
+- Laravel session cookie
+
+* Login Request
+
+After fetching the CSRF cookie:
+
+#+begin_src javascript
+await fetch('http://example.test:8000/api/login', {
+  method: 'POST',
+
+  credentials: 'include',
+
+  headers: {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  },
+
+  body: JSON.stringify({
+    email: 'john@example.com',
+    password: 'password',
+  }),
+});
+#+end_src
+
+* Authenticated Requests
+
+All authenticated requests MUST include:
+
+#+begin_src javascript
+credentials: 'include'
+#+end_src
+
+Example:
+
+#+begin_src javascript
+await fetch('http://acme.example.test:8000/api/user', {
+  credentials: 'include',
+
+  headers: {
+    'Accept': 'application/json',
+  },
+});
+#+end_src
+
+* Required Frontend Configuration
+
+If using Axios:
+
+#+begin_src javascript
+import axios from 'axios';
+
+axios.defaults.withCredentials = true;
+axios.defaults.withXSRFToken = true;
+
+axios.defaults.headers.common['Accept'] = 'application/json';
+#+end_src
+
+* Common Issues
+
+** 419 Page Expired
+
+Usually caused by:
+
+- missing CSRF cookie request
+- missing credentials: include
+- invalid SESSION_DOMAIN
+- incorrect SANCTUM_STATEFUL_DOMAINS
+
+** CORS Errors
+
+Make sure:
+
+- supports_credentials is enabled
+- frontend origin is allowed
+- frontend sends credentials
+
+** Unauthenticated
+
+Make sure the request includes:
+
+#+begin_src javascript
+credentials: 'include'
+#+end_src
