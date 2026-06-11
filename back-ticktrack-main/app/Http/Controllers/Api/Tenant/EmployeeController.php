@@ -14,7 +14,7 @@ class EmployeeController extends Controller
      */
     public function index()
     {
-        return EmployeeResource::collection(Employee::with(['user', 'workSchedule']));
+        return EmployeeResource::collection(Employee::with(['user', 'workSchedule'])->get());
     }
 
     /**

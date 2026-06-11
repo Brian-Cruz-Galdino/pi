@@ -16,7 +16,7 @@ class TimeEntryController extends Controller
      */
     public function index(Request $request)
     {
-        $query = TimeEntry::with(['employee',]);
+        $query = TimeEntry::with(['employee.user',]);
 
         if ($request->employee_id) {
             $query->where('employee_id', $request->employee_id);
@@ -30,7 +30,7 @@ class TimeEntryController extends Controller
             $query->whereDate('recorded_at', '<=', $request->end_date);
         }
 
-        return TimeEntryResource::collection($query->orderBy('record_at', 'desc'));
+        return TimeEntryResource::collection($query->orderBy('recorded_at', 'desc')->get());
     }
 
     /**
@@ -45,6 +45,7 @@ class TimeEntryController extends Controller
             'source' => ['required', 'string'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
+            'justification' => ['nullable', 'string'],
         ]);
 
         $timeEntry = TimeEntry::create($validated);
@@ -79,6 +80,7 @@ class TimeEntryController extends Controller
             'source' => ['sometimes', 'string'],
             'latitude' => ['nullable', 'numeric'],
             'longitude' => ['nullable', 'numeric'],
+            'justification' => ['nullable', 'string'],
         ]);
 
         $oldValue = $timeEntry->toArray();

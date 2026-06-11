@@ -22,6 +22,7 @@ class TimeEntryResource extends JsonResource
             'source' => $this->source,
             'latitude' => $this->latitude ? (float) $this->latitude : null,
             'longitude' => $this->longitude ? (float) $this->longitude : null,
+            'justification' => $this->justification,
 
             'employee' => new EmployeeResource($this->whenLoaded('employee')),
             'logs' => TimeEntryLogResource::collection($this->whenLoaded('logs')),

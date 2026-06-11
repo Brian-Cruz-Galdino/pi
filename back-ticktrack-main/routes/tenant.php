@@ -25,11 +25,16 @@ use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
 |
 */
 
+if (!tenancy()->initialized) {
+    try {
+        tenancy()->initialize('moema');
+    } catch (\Exception $e) {}
+}
+
 Route::middleware([
     'web',
-    InitializeTenancyByDomain::class,
-    PreventAccessFromCentralDomains::class,
 ])->group(function () {
+
     Route::get('/', function () {
         return 'This is your multi-tenant application. The id of the current tenant is ' . tenant('id');
     });
@@ -58,7 +63,6 @@ Route::middleware([
 Route::group(['prefix' => config('sanctum.prefix', 'sanctum')], static function () {
     Route::get('/csrf-cookie', [CsrfCookieController::class, 'show'])
         ->middleware([
-            'web',
-            'universal'
+            'web'
         ])->name('sanctum.csrf-cookie');
 });

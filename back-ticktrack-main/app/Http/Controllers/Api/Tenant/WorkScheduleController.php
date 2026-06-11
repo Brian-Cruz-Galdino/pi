@@ -15,7 +15,7 @@ class WorkScheduleController extends Controller
      */
     public function index()
     {
-        return WorkScheduleResource::collection(WorkSchedule::with('workScheduleDays'));
+        return WorkScheduleResource::collection(WorkSchedule::with('workScheduleDays')->get());
     }
 
     /**
@@ -45,7 +45,7 @@ class WorkScheduleController extends Controller
 
             foreach ($validated['days'] as $day) {
 
-                $workSchedule->days()->create([
+                $workSchedule->workScheduleDays()->create([
                     'weekday' => $day['weekday'],
                     'start_time' => $day['start_time'],
                     'end_time' => $day['end_time'],
@@ -58,10 +58,8 @@ class WorkScheduleController extends Controller
             return new WorkScheduleResource($workSchedule->load('workScheduleDays'));
             //return response()->json($workSchedule->load('workScheduleDays'), 201);
         } catch (\Throwable $e) {
-
             DB::rollBack();
-
-            return response()->json(['message' => 'Erro ao criar escala.'], 500);
+            return response()->json(['message' => 'Erro ao criar escala: ' . $e->getMessage()], 500);
         }
     }
 
@@ -99,11 +97,11 @@ class WorkScheduleController extends Controller
                 'expected_daily_hours' => $validated['expected_daily_hours'],
             ]);
 
-            $workSchedule->days()->delete();
+            $workSchedule->workScheduleDays()->delete();
 
             foreach ($validated['days'] as $day) {
 
-                $workSchedule->days()->create([
+                $workSchedule->workScheduleDays()->create([
                     'weekday' => $day['weekday'],
                     'start_time' => $day['start_time'],
                     'end_time' => $day['end_time'],
@@ -116,10 +114,8 @@ class WorkScheduleController extends Controller
             return new WorkScheduleResource($workSchedule->load('workScheduleDays'));
             //return response()->json($workSchedule->load('workScheduleDays'));
         } catch (\Throwable $e) {
-
             DB::rollBack();
-
-            return response()->json(['message' => 'Erro ao atualizar escala.'], 500);
+            return response()->json(['message' => 'Erro ao atualizar escala: ' . $e->getMessage()], 500);
         }
     }
 

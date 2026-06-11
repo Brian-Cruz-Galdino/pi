@@ -24,3 +24,16 @@ export function useRequireAuth(redirectTo = '/login') {
 
   return auth;
 }
+
+export function useRequireAdmin(redirectTo = '/colaborador') {
+  const auth = useRequireAuth('/login');
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!auth.loading && auth.isAuthenticated && !auth.isAdmin) {
+      router.push(redirectTo);
+    }
+  }, [auth.loading, auth.isAuthenticated, auth.isAdmin, router, redirectTo]);
+
+  return auth;
+}

@@ -24,9 +24,13 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
+        $user = Auth::user();
+        $userData = $user->toArray();
+        $userData['roles'] = $user->getRoleNames();
+
         return response()->json([
             'message' => 'Login realizado com sucesso',
-            'user' => Auth::user(),
+            'user' => $userData,
         ]);
     }
 
@@ -45,6 +49,9 @@ class AuthController extends Controller
 
     public function me(Request $request)
     {
-        return response()->json(Auth::user());
+        $user = Auth::user();
+        $userData = $user->toArray();
+        $userData['roles'] = $user->getRoleNames();
+        return response()->json($userData);
     }
 }

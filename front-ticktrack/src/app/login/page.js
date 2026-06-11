@@ -17,8 +17,16 @@ export default function LoginPage() {
     setError('');
     setIsLoading(true);
     try {
-      await login(email, password);
-      router.push('/colaborador');
+      const data = await login(email, password);
+      const roles = data.user?.roles || [];
+      const isAdmin = (Array.isArray(roles) && roles.includes('admin')) ||
+                      (typeof roles === 'object' && Object.values(roles).includes('admin'));
+      
+      if (isAdmin) {
+        router.push('/admin');
+      } else {
+        router.push('/colaborador');
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Credenciais inválidas. Tente novamente.');
     } finally {

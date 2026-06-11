@@ -27,14 +27,19 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
-            'social_name' => 'nullable|string|max:255'
+            'social_name' => 'nullable|string|max:255',
+            'role' => 'nullable|string|in:admin,user',
         ]);
+
+        $roleName = $data['role'] ?? 'user';
+        unset($data['role']);
 
         $data['password'] = Hash::make($data['password']);
 
         $user = User::create($data);
 
-        $user->assignRole('user');
+        $role = \Spatie\Permission\Models\Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
+        $user->assignRole($role);
 
         return new UserResource($user);
     }

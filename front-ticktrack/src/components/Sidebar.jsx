@@ -2,20 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Clock, User, HelpCircle, LogOut, Users, FileText, BarChart3, Calendar } from 'lucide-react';
+import { Home, Clock, User, LogOut, Users, FileText, BarChart3, Calendar, Fingerprint } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 
 const collaboratorMenu = [
   { label: 'Início', href: '/colaborador', icon: Home },
   { label: 'Histórico de Pontos', href: '/colaborador/historico', icon: Clock },
   { label: 'Perfil', href: '/colaborador/perfil', icon: User },
-  { label: 'Ajuda', href: '/colaborador/ajuda', icon: HelpCircle },
 ];
 
 const adminMenu = [
   { label: 'Início', href: '/admin', icon: Home },
+  { label: 'Meu Ponto', href: '/admin/meu-ponto', icon: Fingerprint },
   { label: 'Colaboradores', href: '/admin/colaboradores', icon: Users },
-  { label: 'Justificativas', href: '/admin/justificativas', icon: FileText },
+  { label: 'Gestão de Pontos', href: '/admin/justificativas', icon: FileText },
   { label: 'Relatórios', href: '/admin/relatorios', icon: BarChart3 },
   { label: 'Horários de Trabalho', href: '/admin/horarios', icon: Calendar },
 ];

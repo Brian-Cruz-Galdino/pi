@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { User } from 'lucide-react';
+import { User, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { getEmployees, updateUser } from '@/lib/api';
 
@@ -12,6 +12,7 @@ export default function PerfilPage() {
     name: '',
     social_name: '',
     email: '',
+    password: '',
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -23,6 +24,7 @@ export default function PerfilPage() {
         name: user.name || '',
         social_name: user.social_name || '',
         email: user.email || '',
+        password: '',
       });
     }
   }, [user]);
@@ -51,12 +53,17 @@ export default function PerfilPage() {
     setError('');
     setSuccess('');
     try {
-      await updateUser(user.id, {
+      const updateData = {
         name: form.name,
         social_name: form.social_name,
         email: form.email,
-      });
+      };
+      if (form.password) {
+        updateData.password = form.password;
+      }
+      await updateUser(user.id, updateData);
       await fetchUser();
+      setForm(prev => ({ ...prev, password: '' }));
       setSuccess('Dados atualizados com sucesso!');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
@@ -84,13 +91,15 @@ export default function PerfilPage() {
         </div>
 
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-xl text-sm mb-6 shadow-sm">
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3.5 rounded-xl text-sm mb-6 shadow-sm flex items-center gap-2">
+            <AlertCircle size={18} />
             {error}
           </div>
         )}
 
         {success && (
-          <div className="bg-emerald-50 border border-emerald-250 text-emerald-800 px-4 py-3.5 rounded-xl text-sm mb-6 shadow-sm">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3.5 rounded-xl text-sm mb-6 shadow-sm flex items-center gap-2">
+            <CheckCircle size={18} />
             {success}
           </div>
         )}
@@ -129,6 +138,20 @@ export default function PerfilPage() {
               />
             </div>
             <div>
+              <label htmlFor="profile-password" className="block text-xs font-bold uppercase tracking-wider text-neutral-500 mb-2">
+                Nova Senha <span className="text-neutral-400 font-normal normal-case">(deixe em branco para manter)</span>
+              </label>
+              <input
+                id="profile-password"
+                type="password"
+                value={form.password}
+                onChange={(e) => handleChange('password', e.target.value)}
+                placeholder="••••••••"
+                minLength={6}
+                className="w-full px-4 py-3 bg-neutral-50 border border-neutral-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+              />
+            </div>
+            <div>
               <label htmlFor="profile-cpf" className="block text-xs font-bold uppercase tracking-wider text-neutral-450 mb-2">CPF</label>
               <input
                 id="profile-cpf"
@@ -149,16 +172,6 @@ export default function PerfilPage() {
               />
             </div>
             <div>
-              <label htmlFor="profile-number" className="block text-xs font-bold uppercase tracking-wider text-neutral-450 mb-2">Matrícula</label>
-              <input
-                id="profile-number"
-                type="text"
-                value={employee?.employee_number || ''}
-                readOnly
-                className="w-full px-4 py-3 bg-neutral-100 border border-neutral-200 rounded-xl text-sm text-neutral-500 cursor-not-allowed select-none"
-              />
-            </div>
-            <div>
               <label htmlFor="profile-hired" className="block text-xs font-bold uppercase tracking-wider text-neutral-450 mb-2">Data de Admissão</label>
               <input
                 id="profile-hired"
@@ -169,7 +182,7 @@ export default function PerfilPage() {
               />
             </div>
             <div>
-              <label htmlFor="profile-schedule" className="block text-xs font-bold uppercase tracking-wider text-neutral-450 mb-2">Horário de Trabalho</label>
+              <label htmlFor="profile-schedule" className="block text-xs font-bold uppercase tracking-wider text-neutral-450 mb-2">Escala de Trabalho</label>
               <input
                 id="profile-schedule"
                 type="text"

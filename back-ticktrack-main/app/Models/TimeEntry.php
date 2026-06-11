@@ -16,6 +16,7 @@ class TimeEntry extends Model
         'source',
         'latitude',
         'longitude',
+        'justification',
     ];
 
     public function employee()

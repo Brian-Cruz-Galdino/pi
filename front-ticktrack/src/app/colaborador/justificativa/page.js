@@ -43,6 +43,7 @@ export default function JustificativaPage() {
         type: 'justify',
         recorded_at: now.toISOString(),
         source: 'web',
+        justification: justificativa,
       });
       setSuccess(true);
       setTimeout(() => router.push('/colaborador'), 2000);

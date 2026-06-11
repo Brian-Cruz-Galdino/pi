@@ -37,10 +37,16 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const isAdmin = !!(user?.roles && (
+    (Array.isArray(user.roles) && user.roles.includes('admin')) ||
+    (typeof user.roles === 'object' && Object.values(user.roles).includes('admin'))
+  ));
+
   const value = {
     user,
     loading,
     isAuthenticated: !!user,
+    isAdmin,
     login: handleLogin,
     logout: handleLogout,
     fetchUser,
